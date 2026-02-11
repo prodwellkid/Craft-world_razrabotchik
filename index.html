@@ -1,0 +1,87 @@
+<script>
+// Эффект Матрицы (оставляем без изменений)
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = [];
+
+for(let i=0; i<columns; i++) drops[i] = 1;
+
+function draw() {
+    ctx.fillStyle = 'rgba(0,0,0,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0f0';
+    ctx.font = fontSize + 'px monospace';
+    
+    for(let i=0; i<drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+        if(drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+    }
+}
+setInterval(draw, 33);
+
+// НОВАЯ функция dev_mode с поддержкой имён
+window.dev_mode = function(names = "") {
+    let message = "РЕЖИМ РАЗРАБОТЧИКА АКТИВИРОВАН!";
+    let subMessage = "Ты в команде создателей игры!";
+
+    if (names && typeof names === "string" && names.trim() !== "") {
+        const nameList = names.split(",").map(n => n.trim()).filter(n => n);
+        if (nameList.length > 0) {
+            message = `ДОБАВЛЕНЫ КАК РАЗРАБОТЧИКИ:\n${nameList.join(", ")}`;
+            subMessage = "Команда героев собрана! Режим активирован!";
+        }
+    }
+
+    // Вывод в консоль (красиво)
+    console.log("%c🔓 " + message, "color: #00ff00; font-size: 24px; font-weight: bold;");
+    console.log("%c" + subMessage, "color: cyan; font-size: 18px;");
+
+    // Визуальные изменения на странице
+    const inv = document.getElementById('inv');
+    inv.style.opacity = '1';
+    inv.style.filter = 'none';
+    inv.style.transform = 'scale(1.1)';
+
+    document.querySelector('.glitch').innerHTML = "✅ СИСТЕМА ВОССТАНОВЛЕНА";
+    document.querySelector('.glitch').style.color = "#00ff00";
+    document.querySelector('.glitch').style.textShadow = "0 0 20px #00ff00";
+
+    // Обновляем текст в success-overlay
+    const win = document.getElementById('win');
+    const winText = win.querySelector('div');
+    winText.innerHTML = `✅ ${message.replace(/\n/, "<br>")}<br><br>` +
+                       `<span style="font-size: clamp(14px, 3vw, 24px);">${subMessage}</span><br><br>` +
+                       `<span style="font-size: clamp(12px, 3vw, 20px);">Загрузка уровня 2 через 3 секунды...</span>`;
+
+    // Показываем overlay
+    setTimeout(() => {
+        win.style.display = 'flex';
+        // Автоматический переход (можно убрать, если ведущий хочет вручную)
+        setTimeout(() => {
+            // Здесь можно просто показать сообщение или оставить как есть
+            // Если нужен редирект — раскомментировать:
+            // window.location.href = "https://prodwellkid.github.io/Craft-world_almazes/";
+        }, 3000);
+    }, 1500);
+
+    return "Добро пожаловать в команду разработчиков!";
+};
+
+// Подсказка в консоли (оставляем)
+console.log("%c🎮 СЕКРЕТ", "color: yellow; font-size: 16px;");
+console.log("Попробуй найти команду dev_mode() или dev_mode(\"Имя1, Имя2\")");
+
+// Адаптация при ресайзе
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
